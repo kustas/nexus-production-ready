@@ -1,0 +1,25 @@
+services:
+  pihole:
+    image: pihole/pihole:latest
+    container_name: pihole
+    restart: unless-stopped
+    networks:
+      pihole_macvlan:
+        ipv4_address: ${PIHOLE_IP}
+    environment:
+      TZ: "${TZ}"
+      WEBPASSWORD: "${WEBPASSWORD}"
+      PIHOLE_DNS_: "${PIHOLE_DNS}"
+      DNSSEC: "true"
+    volumes:
+      - /srv/appdata/pihole/etc-pihole:/etc/pihole
+      - /srv/appdata/pihole/etc-dnsmasq.d:/etc/dnsmasq.d
+    dns:
+      - 127.0.0.1
+      - 1.1.1.1
+    cap_add:
+      - NET_ADMIN
+
+networks:
+  pihole_macvlan:
+    external: true

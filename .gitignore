@@ -1,0 +1,36 @@
+# Real local secrets
+.env
+.env.*
+!.env.example
+
+# Certificates / keys / secrets
+*.key
+*.pem
+*.crt
+*.p12
+*.pfx
+*.ovpn
+*.conf.local
+secrets/
+secret/
+private/
+private_keys/
+certs/
+acme.json
+
+# Backups / dumps / archives
+*.sql
+*.sql.gz
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+backups/
+backup/
+dumps/
+exports/
+
+# Docker / misc
+*.log
+.DS_Store
+Thumbs.db

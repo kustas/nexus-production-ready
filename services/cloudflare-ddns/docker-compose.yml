@@ -1,0 +1,44 @@
+services:
+  cloudflare-ddns-rentaquad:
+    image: oznu/cloudflare-ddns:latest
+    container_name: cloudflare-ddns-rentaquad
+    restart: always
+    environment:
+      - API_KEY=${CF_API_KEY}
+      - EMAIL=${CF_EMAIL}
+      - ZONE=${RENTAQUAD_ZONE}
+      - SUBDOMAIN=
+      - PROXIED=true
+
+  cloudflare-ddns-kifla:
+    image: oznu/cloudflare-ddns:latest
+    container_name: cloudflare-ddns-kifla
+    restart: always
+    environment:
+      - API_KEY=${CF_API_KEY}
+      - EMAIL=${CF_EMAIL}
+      - ZONE=${KIFLA_ZONE}
+      - SUBDOMAIN=
+      - PROXIED=true
+
+  cloudflare-ddns-veselipenis:
+    image: oznu/cloudflare-ddns:latest
+    container_name: cloudflare-ddns-veselipenis
+    restart: always
+    environment:
+      - API_KEY=${CF_API_KEY}
+      - EMAIL=${CF_EMAIL}
+      - ZONE=${VESELIPENIS_ZONE}
+      - SUBDOMAIN=
+      - PROXIED=true
+
+  cloudflare-ddns-kifla-wg:
+    image: oznu/cloudflare-ddns:latest
+    container_name: cloudflare-ddns-kifla-wg
+    restart: always
+    environment:
+      - API_KEY=${CF_API_KEY}
+      - EMAIL=${CF_EMAIL}
+      - ZONE=${KIFLA_ZONE}
+      - SUBDOMAIN=wg
+      - PROXIED=false

@@ -1,0 +1,19 @@
+services:
+  website:
+    image: nginx:latest
+    container_name: website
+    restart: unless-stopped
+    environment:
+      - VIRTUAL_HOST=${WEBSITE_DOMAIN}
+      - LETSENCRYPT_HOST=${WEBSITE_DOMAIN}
+      - LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL}
+      - VIRTUAL_PORT=80
+    volumes:
+      - /srv/appdata/website:/usr/share/nginx/html:ro
+      - /srv/appdata/website/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - webstack
+
+networks:
+  webstack:
+    external: true

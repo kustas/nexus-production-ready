@@ -1,0 +1,18 @@
+services:
+  veselipenis:
+    image: nginx:latest
+    container_name: veselipenis
+    restart: unless-stopped
+    environment:
+      - VIRTUAL_HOST=${VESELIPENIS_DOMAIN}
+      - LETSENCRYPT_HOST=${VESELIPENIS_DOMAIN}
+      - LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL}
+      - VIRTUAL_PORT=80
+    volumes:
+      - /srv/appdata/veselipenis/html:/usr/share/nginx/html:ro
+    networks:
+      - webstack
+
+networks:
+  webstack:
+    external: true

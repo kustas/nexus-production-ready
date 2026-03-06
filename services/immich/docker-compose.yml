@@ -1,0 +1,53 @@
+services:
+  immich-server:
+    container_name: immich_server
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION}
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ${UPLOAD_LOCATION}:/usr/src/app/upload
+    environment:
+      - DB_HOSTNAME=${DB_HOSTNAME}
+      - DB_USERNAME=${IMMICH_DB_USER}
+      - DB_PASSWORD=${IMMICH_DB_PASSWORD}
+      - DB_DATABASE_NAME=${IMMICH_DB_NAME}
+      - REDIS_HOSTNAME=${REDIS_HOSTNAME}
+      - TZ=${TZ}
+      - VIRTUAL_HOST=${IMMICH_DOMAIN}
+      - LETSENCRYPT_HOST=${IMMICH_DOMAIN}
+      - LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL}
+      - VIRTUAL_PORT=2283
+    depends_on:
+      - immich-redis
+      - immich-postgres
+    networks:
+      - default
+      - webstack
+
+  immich-machine-learning:
+    container_name: immich_machine_learning
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION}
+    restart: unless-stopped
+    volumes:
+      - /srv/appdata/immich/machine-learning:/cache
+
+  immich-redis:
+    container_name: immich_redis
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  immich-postgres:
+    container_name: immich_postgres
+    image: tensorchord/pgvecto-rs:pg14-v0.2.0
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${IMMICH_DB_USER}
+      - POSTGRES_PASSWORD=${IMMICH_DB_PASSWORD}
+      - POSTGRES_DB=${IMMICH_DB_NAME}
+    volumes:
+      - ${DB_DATA_LOCATION}:/var/lib/postgresql/data
+
+networks:
+  webstack:
+    external: true

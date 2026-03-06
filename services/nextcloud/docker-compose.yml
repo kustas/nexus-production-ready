@@ -1,0 +1,60 @@
+services:
+  nextcloud:
+    container_name: nextcloud
+    image: nextcloud:apache
+    restart: always
+    depends_on:
+      - nextcloud-db
+      - nextcloud-redis
+    volumes:
+      - /srv/appdata/nextcloud/app:/var/www/html
+      - /srv/appdata/nextcloud/data:/var/www/html/data
+    environment:
+      MYSQL_HOST: nextcloud-db
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      REDIS_HOST: nextcloud-redis
+      NEXTCLOUD_TRUSTED_DOMAINS: ${NEXTCLOUD_DOMAIN}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES}
+      OVERWRITEHOST: ${OVERWRITEHOST}
+      OVERWRITEPROTOCOL: ${OVERWRITEPROTOCOL}
+      PHP_MEMORY_LIMIT: ${PHP_MEMORY_LIMIT}
+      PHP_UPLOAD_LIMIT: ${PHP_UPLOAD_LIMIT}
+      APACHE_BODY_LIMIT: ${APACHE_BODY_LIMIT}
+      VIRTUAL_HOST: ${NEXTCLOUD_DOMAIN}
+      LETSENCRYPT_HOST: ${NEXTCLOUD_DOMAIN}
+      LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL}
+      VIRTUAL_PORT: 80
+    networks:
+      - default
+      - webstack
+
+  nextcloud-db:
+    container_name: nextcloud_db
+    image: mariadb:11
+    restart: always
+    command: >
+      --transaction-isolation=READ-COMMITTED
+      --binlog-format=ROW
+      --innodb-buffer-pool-size=512M
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MARIADB_AUTO_UPGRADE: "1"
+    volumes:
+      - /srv/appdata/nextcloud/db:/var/lib/mysql
+
+  nextcloud-redis:
+    container_name: nextcloud_redis
+    image: redis:7-alpine
+    restart: always
+    command: redis-server --appendonly yes --loglevel warning
+    volumes:
+      - /srv/appdata/nextcloud/redis:/data
+
+networks:
+  webstack:
+    external: true

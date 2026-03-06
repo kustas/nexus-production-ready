@@ -1,0 +1,36 @@
+services:
+  nginx-proxy:
+    image: jwilder/nginx-proxy:latest
+    container_name: ${NGINX_PROXY_CONTAINER_NAME}
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /srv/appdata/nginx-proxy/certs:/etc/nginx/certs:ro
+      - /srv/appdata/nginx-proxy/vhost.d:/etc/nginx/vhost.d
+      - /srv/appdata/nginx-proxy/html:/usr/share/nginx/html
+      - /var/run/docker.sock:/tmp/docker.sock:ro
+    networks:
+      - webstack
+
+  nginx-letsencrypt:
+    image: jrcs/letsencrypt-nginx-proxy-companion:latest
+    container_name: nginx-letsencrypt-prod
+    restart: unless-stopped
+    depends_on:
+      - nginx-proxy
+    environment:
+      - NGINX_PROXY_CONTAINER=${NGINX_PROXY_CONTAINER_NAME}
+      - DEFAULT_EMAIL=${DEFAULT_EMAIL}
+    volumes:
+      - /srv/appdata/nginx-proxy/certs:/etc/nginx/certs:rw
+      - /srv/appdata/nginx-proxy/vhost.d:/etc/nginx/vhost.d
+      - /srv/appdata/nginx-proxy/html:/usr/share/nginx/html
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - webstack
+
+networks:
+  webstack:
+    external: true

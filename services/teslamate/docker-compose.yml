@@ -1,0 +1,71 @@
+services:
+  teslamate:
+    image: teslamate/teslamate:latest
+    container_name: teslamate
+    restart: always
+    environment:
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_PASS=${DATABASE_PASS}
+      - DATABASE_NAME=${DATABASE_NAME}
+      - DATABASE_HOST=${DATABASE_HOST}
+      - MQTT_HOST=mosquitto
+      - VIRTUAL_HOST=${TESLAMATE_DOMAIN}
+      - LETSENCRYPT_HOST=${TESLAMATE_DOMAIN}
+      - LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL}
+      - TZ=${TZ}
+      - REFRESH_TOKEN=${REFRESH_TOKEN}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY}
+      - DISABLE_MQTT=${DISABLE_MQTT}
+    depends_on:
+      - database
+      - mosquitto
+    volumes:
+      - /srv/appdata/teslamate/import:/opt/app/import
+    networks:
+      - default
+      - webstack
+
+  database:
+    image: postgres:16.7
+    container_name: teslamate-db
+    restart: always
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - /srv/appdata/teslamate/postgres:/var/lib/postgresql/data
+
+  grafana:
+    image: teslamate/grafana:latest
+    container_name: teslamate-grafana
+    restart: always
+    environment:
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_PASS=${DATABASE_PASS}
+      - DATABASE_NAME=${DATABASE_NAME}
+      - DATABASE_HOST=${DATABASE_HOST}
+      - TZ=${TZ}
+      - GF_SECURITY_ADMIN_PASSWORD=${GF_SECURITY_ADMIN_PASSWORD}
+      - VIRTUAL_HOST=${GRAFANA_DOMAIN}
+      - LETSENCRYPT_HOST=${GRAFANA_DOMAIN}
+      - LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL}
+    volumes:
+      - /srv/appdata/teslamate/grafana:/var/lib/grafana
+    networks:
+      - default
+      - webstack
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: teslamate-mosquitto
+    restart: always
+    ports:
+      - "1883:1883"
+    volumes:
+      - /srv/appdata/teslamate/mosquitto-conf:/mosquitto/config
+      - /srv/appdata/teslamate/mosquitto-data:/mosquitto/data
+
+networks:
+  webstack:
+    external: true

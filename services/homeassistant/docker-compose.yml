@@ -1,0 +1,21 @@
+services:
+  homeassistant:
+    container_name: homeassistant
+    image: ghcr.io/home-assistant/home-assistant:stable
+    restart: unless-stopped
+    networks:
+      - webstack
+    environment:
+      - TZ=${TZ}
+      - VIRTUAL_HOST=${HA_DOMAIN}
+      - LETSENCRYPT_HOST=${HA_DOMAIN}
+      - LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL}
+      - VIRTUAL_PORT=8123
+    ports:
+      - "8123:8123"
+    volumes:
+      - /srv/homeassistant:/config
+
+networks:
+  webstack:
+    external: true

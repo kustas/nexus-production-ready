@@ -1,0 +1,8 @@
+services:
+  example:
+    image: alpine:latest
+    container_name: example
+    command: ["sh", "-c", "sleep infinity"]
+    restart: unless-stopped
+    env_file:
+      - .env
